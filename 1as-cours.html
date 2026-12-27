@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>صفحة الدروس</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-image: url('bg.jpg');
+            background-size: cover;
+            background-attachment: fixed;
+        }
+
+        /* العلم */
+        #flag {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            width: 80px;
+            animation: wave 3s infinite ease-in-out;
+        }
+        @keyframes wave {
+            0% { transform: rotate(0deg); }
+            50% { transform: rotate(6deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        /* الساعة */
+        #clock {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            color: red;
+            font-size: 20px;
+            font-weight: bold;
+            background: white;
+            padding: 5px 10px;
+            border-radius: 10px;
+        }
+
+        /* عداد الزوار */
+        #visitor-counter {
+            margin-top: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            color: darkblue;
+            background: #fff;
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 10px;
+        }
+
+        
+
+        /* قائمة الدروس */
+        .lessons {
+            margin-top: 30px;
+            padding: 20px;
+        }
+        .lessons a {
+            display: block;
+            margin: 10px auto;
+            padding: 10px;
+            width: 200px;
+            background: white;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            color: black;
+        }
+        .lessons a:hover {
+            background: lightgreen;
+        }
+ .lessons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .lessons a {
+        padding: 6px 10px;
+        background: #f0f0f0;
+        border-radius: 5px;
+        text-decoration: none;
+        color: #000;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+    .lessons a:hover {
+        background: #cce5ff;
+    }
+    </style>
+</head>
+<body>
+
+    <!-- العلم -->
+    <img id="flag" src="https://upload.wikimedia.org/wikipedia/commons/7/77/Flag_of_Algeria.svg" alt="علم الجزائر">
+
+    <!-- الساعة -->
+    <div id="clock"></div>
+
+    <!-- عداد الزوار -->
+    <div id="visitor-counter">أنت الزائر رقم: <span id="count"></span></div>
+
+    
+    <!-- قائمة الدروس -->
+    <p><a href="1as.html">العودة</a></p>
+    <div class="lessons">
+        <h2>📘 دروس الرياضيات</h2>
+        <a href="المجموعات الأساسية.DOC" target="_blank"> ومجوعاته الجزئيةR الدرس الأول: المجموعة</a>
+        <a href="الجدور التربيعية.DOC" target="_blank">الدرس الثاني: الاعداد القابلة للانشاء</a>
+        <a href="الجدور التربيعية.DOC" target="_blank">الدرس الثالث: البرهان بالخلف</a>
+        <a href="الأعداد الأولية.DOC" target="_blank">الدرس الرابع: الاعداد الاولية</a>
+        <a href="الجدور التربيعية.DOC" target="_blank">الدرس الخامس: التحكم في الحساب على الكسور</a>
+        <a href="الجدور التربيعية.DOC" target="_blank">الدرس السادس: التحكم في الحساب على الجذور التربيعية</a>
+        <a href="القوى الصحيحة.DOC" target="_blank">الدرس السابع: التحكم في الحساب على القوى الصحيحة</a>
+        <a href="الجدور التربيعية.DOC" target="_blank">الدرس الثامن: الكتابة العشرية لعدد</a>
+        <a href="الجدور التربيعية.DOC" target="_blank">الدرس االتاسع: المتباينات والحصر</a>
+        <a href="الجدور التربيعية.DOC" target="_blank">الدرس العاشر: القيمة المطلقة والمجالات</a>
+        <a href="الجدور التربيعية.DOC" target="_blank">الدرس الحادي عشر: مفهوم الدالة</a>
+        <a href="الجدور التربيعية.DOC" target="_blank">الدرس الثاني عشر: التمثيل البياني لدالة في معلم</a>
+        <a href="الجدور التربيعية.DOC" target="_blank">الدرس الثالث عشر: اتجاه تغير دالة</a>
+        <a href="الجدور التربيعية.DOC" target="_blank">الدرس الرابع عشر: القيم الحدية لدالة</a>
+        <a href="الجدور التربيعية.DOC" target="_blank">الدرس الخامس عشر: شفعية دالة</a>
+        <a href="الجدور التربيعية.DOC" target="_blank">الدرس االسادس عشر: الحساب الشعاعي</a>
+        <a href="الجدور التربيعية.DOC" target="_blank">الدرس السابع عشر: معادلة مستقيم</a>
+        <a href="الجدور التربيعية.DOC" target="_blank">الدرس الثامن عشر: جملة معادلتين خطيتين</a>
+        <a href="الجدور التربيعية.DOC" target="_blank">الدرس التاسع عشر: دراسة الدوال المرجعية</a>
+        <a href="الجدور التربيعية.DOC" target="_blank">الدرس العشرون: الدائرة المثلثية</a>
+        <a href="الجدور التربيعية.DOC" target="_blank">الدرس الواحد والعشرون: العبارات الجبرية</a>
+        <a href="الجدور التربيعية.DOC" target="_blank">الدرس الثاني والعشرون: ترييض المشكلات</a>
+        <a href="الجدور التربيعية.DOC" target="_blank">  الدرس الثالث والعشرون: الحل الجبري</a>
+        <a href="الجدور التربيعية.DOC" target="_blank">الدرس الرابع والعشرون: الحل البياني لمعادلات ومتراجحات</a>
+        <a href="الجدور التربيعية.DOC" target="_blank">الدرس الخامس والعشرون: الاشكال الهندسية المألوفة</a>
+        <a href="الجدور التربيعية.DOC" target="_blank">الدرس السادس والعشرون: المثلثات المتقايسة</a>
+        <a href="الجدور التربيعية.DOC" target="_blank">الدرس السابع والعشرون: المثلثات المتشابهة</a>
+        <a href="الجدور التربيعية.DOC" target="_blank">الدرس الثامن والعشرون: التحويلات النقطية</a>
+        <a href="الجدور التربيعية.DOC" target="_blank">الدرس التاسع والعشرون: االهندسة في الفضاء</a>
+        <a href="الجدور التربيعية.DOC" target="_blank">الدرس الثلاثون: االاحصاء</a>
+    </div>
+
+    <script>
+        // الساعة
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent = now.toLocaleTimeString();
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // عداد الزوار (محلي فقط)
+        if (!localStorage.getItem("visited")) {
+            let count = localStorage.getItem("visitorCount") || 0;
+            count++;
+            localStorage.setItem("visitorCount", count);
+            localStorage.setItem("visited", "yes");
+        }
+        document.getElementById("count").textContent = localStorage.getItem("visitorCount");
+    </script>
+
+</body>
+</html>

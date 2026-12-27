@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>موقع الرياضيات</title>
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        font-family:"Traditional Arabic", Arial, sans-serif;
+        text-align: center;
+        background-image: url('bg.jpg');
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }
+
+    /* شريط علوي */
+    header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px;
+        background: rgba(68, 233, 205, 0.7);
+    }
+.school-name {
+            flex: 1;
+            font-size: 32px;
+            font-weight: bold;
+            color: #f50a16;
+            display: inline-block;
+            animation: wave 3s infinite ease-in-out;
+        }
+ @keyframes wave {
+      0%   { transform: translateY(0); }
+      25%  { transform: translateY(-10px); }
+      50%  { transform: translateY(0); }
+      75%  { transform: translateY(10px); }
+      100% { transform: translateY(0); }
+    }
+    /* الساعة */
+    #clock {
+        font-size: 24px;
+        color: rgba(241, 7, 7, 0.906);
+        font-weight: bold;
+    }
+
+    /* العلم */
+    .flag {
+        width: 100px;
+        animation: wave 2s infinite linear;
+        transform-origin: left center;
+    }
+    @keyframes wave {
+        0% { transform: perspective(300px) rotateY(0deg); }
+        25% { transform: perspective(300px) rotateY(-5deg); }
+        50% { transform: perspective(300px) rotateY(0deg); }
+        75% { transform: perspective(300px) rotateY(5deg); }
+        100% { transform: perspective(300px) rotateY(0deg); }
+    }
+
+    /* أزرار المستويات */
+    .button {
+        display: inline-block;
+        padding: 15px 30px;
+        margin: 12px;
+        border-radius: 20px;
+        font-size: 22px;
+        text-decoration: none;
+        color: rgb(21, 21, 21);
+        box-shadow: 2px 2px 8px rgba(8, 197, 235, 0.2);
+        transition: 0.3s;
+    }
+    .button:hover {
+        transform: scale(1.05);
+    }
+
+    .year-section {
+        margin-top: 40px;
+    }
+
+    .counter {
+        margin-top: 20px;
+        font-size: 20px;
+        font-weight: bold;
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <div id="clock"></div>
+<!-- اسم الثانوية -->
+        <div class="school-name">ثانوية الشهيد بن أحمد بخدة زمورة</div>
+    <img class="flag" src="https://upload.wikimedia.org/wikipedia/commons/7/77/Flag_of_Algeria.svg" alt="علم الجزائر">
+</header>
+
+<h1>🏫 موقع الرياضيات - المستويات الدراسية</h1>
+
+<!-- السنة الأولى -->
+<div class="year-section">
+    <h2>السنة الأولى</h2>
+    <a href="1as.html" class="button" style="background:#ff6f61;">جذع مشترك علوم</a>
+    <a href="1al.html" class="button" style="background:#6a5acd;">جذع مشترك آداب</a>
+</div>
+
+<!-- السنة الثانية -->
+<div class="year-section">
+    <h2>السنة الثانية</h2>
+    <a href="2as.html" class="button" style="background:#ffa500;">شعب علمية</a>
+    <a href="2ge.html" class="button" style="background:#20b2aa;">تسيير واقتصاد</a>
+    <a href="2al.html" class="button" style="background:#d2691e;">الثانية آداب وفلسفة و لغات</a>
+</div>
+
+<!-- السنة الثالثة -->
+<div class="year-section">
+    <h2>السنة الثالثة</h2>
+    <a href="3tm.html" class="button" style="background:#8b0000;">تقني رياضي</a>
+    <a href="3as.html" class="button" style="background:#ff1493;">علوم تجريبية</a>
+    <a href="3ge.html" class="button" style="background:#1e90ff;">تسيير واقتصاد</a>
+    <a href="3al.html" class="button" style="background:#ff8c00;">الثالثة آداب وفلسفة و لغات</a>
+</div>
+
+<div class="counter">
+    عدد الزوار: <span id="visitorCount">0</span>
+</div>
+
+<script>
+    // تحديث الساعة
+    function updateClock() {
+        let now = new Date();
+        document.getElementById("clock").textContent = now.toLocaleTimeString();
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // عداد الزوار - يحسب الدخول الجديد فقط
+    if (!sessionStorage.getItem("visited")) {
+        let count = localStorage.getItem("visitorCount") || 0;
+        count++;
+        localStorage.setItem("visitorCount", count);
+        sessionStorage.setItem("visited", "true");
+    }
+    document.getElementById("visitorCount").textContent = localStorage.getItem("visitorCount");
+</script>
+
+</body>
+</html>

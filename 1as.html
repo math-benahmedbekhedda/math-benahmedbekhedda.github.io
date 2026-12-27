@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جذع مشترك علوم</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #e3f2fd;
+            text-align: center;
+            padding: 20px;
+        }
+        h1 {
+            color: #0d47a1;
+        }
+        .button {
+            display: inline-block;
+            padding: 15px 30px;
+            margin: 15px;
+            font-size: 20px;
+            color: white;
+            background: linear-gradient(45deg, #4caf50, #81c784);
+            border-radius: 12px;
+            text-decoration: none;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+        .button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+  /* العلم */
+        #flag {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            width: 80px;
+            animation: wave 3s infinite ease-in-out;
+        }
+        @keyframes wave {
+            0% { transform: rotate(0deg); }
+            50% { transform: rotate(6deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        /* الساعة */
+        #clock {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            color: red;
+            font-size: 20px;
+            font-weight: bold;
+            background: white;
+            padding: 5px 10px;
+            border-radius: 10px;
+        }
+
+        /* عداد الزوار */
+        #visitor-counter {
+            margin-top: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            color: darkblue;
+            background: #fff;
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+ <!-- العلم -->
+    <img id="flag" src="https://upload.wikimedia.org/wikipedia/commons/7/77/Flag_of_Algeria.svg" alt="علم الجزائر">
+
+    <!-- الساعة -->
+    <div id="clock"></div>
+
+    <!-- عداد الزوار -->
+    <div id="visitor-counter">أنت الزائر رقم: <span id="count"></span></div>
+
+</head>
+<body>
+
+    <h1>السنة الاولى جذع مشترك علوم وتكنولوجيا</h1>
+
+    <a href="1as-cours.html" class="button">📚 الدروس</a>
+    <a href="1as-devoirs.html" class="button">📝 الفروض والاختبارات</a>
+    <a href="1as-exos.html" class="button">📐 التمارين</a>
+
+    <br><br>
+    <a href="index.html" class="button" style="background: linear-gradient(45deg, #ff1744, #ff5252);">العودة</a>
+
+</body>
+</html>
+<script>
+        // الساعة
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent = now.toLocaleTimeString();
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // عداد الزوار (محلي فقط)
+        if (!localStorage.getItem("visited")) {
+            let count = localStorage.getItem("visitorCount") || 0;
+            count++;
+            localStorage.setItem("visitorCount", count);
+            localStorage.setItem("visited", "yes");
+        }
+        document.getElementById("count").textContent = localStorage.getItem("visitorCount");
+    </script>
+</body>
+</html>
