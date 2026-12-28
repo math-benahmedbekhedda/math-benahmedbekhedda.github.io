@@ -93,13 +93,7 @@
         setInterval(updateClock, 1000);
         updateClock();
 
-        // عداد الزوار (محلي فقط)
-        if (!localStorage.getItem("visited")) {
-            let count = localStorage.getItem("visitorCount") || 0;
-            count++;
-            localStorage.setItem("visitorCount", count);
-            localStorage.setItem("visited", "yes");
-        }
+        
         document.getElementById("count").textContent = localStorage.getItem("visitorCount");
     </script>
 </body>
