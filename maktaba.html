@@ -10,11 +10,17 @@ h1,h3{color:#0d47a1;margin:8px}small{color:#555}article a{display:block;margin:6
 <script>
 const $=i=>document.getElementById(i), noms={lesson:"دروس",summary:"ملخصات",exercise:"تمارين",exam:"فروض واختبارات",bac:"بكالوريا"};
 const el=(t,x)=>Object.assign(document.createElement(t),{textContent:x||""});
-for(const [id,titre,vals] of [["n","كل المستويات",DOCS.map(d=>d.n)],["s","كل الشعب",DOCS.flatMap(d=>d.s)],["k","كل الأنواع",DOCS.map(d=>d.k)],["f","كل الفصول",DOCS.map(d=>d.f)]]){
-  $(id).append(new Option(titre,""),...[...new Set(vals.filter(Boolean))].sort().map(v=>new Option(noms[v]||v,v)));
+const SHUAB={"السنة الأولى ثانوي":["جذع مشترك علوم وتكنولوجيا","جذع مشترك آداب"],
+ "السنة الثانية ثانوي":["شعب علمية","تسيير واقتصاد","آداب وفلسفة","لغات أجنبية"],
+ "السنة الثالثة ثانوي":["علوم تجريبية","رياضيات وتقني رياضي","تسيير واقتصاد","آداب وفلسفة","لغات أجنبية"]};
+for(const [id,titre,vals] of [["n","كل المستويات",Object.keys(SHUAB)],["s","كل الشعب",Object.values(SHUAB).flat()],["k","كل الأنواع",Object.keys(noms)],["f","كل الفصول",DOCS.map(d=>d.f)]]){
+  $(id).append(new Option(titre,""),...[...new Set(vals.filter(Boolean))].map(v=>new Option(noms[v]||v,v)));
   $(id).value=new URLSearchParams(location.search).get(id)||""; $(id).onchange=voir;
 }
 $("q").oninput=voir;
+function shuab(){const c=$("s").value, l=SHUAB[$("n").value]||[...new Set(Object.values(SHUAB).flat())];
+  $("s").replaceChildren(new Option("كل الشعب",""),...l.map(v=>new Option(v,v))); $("s").value=l.includes(c)?c:"";}
+$("n").onchange=()=>{shuab();voir();}; shuab();
 function voir(){
   const v=id=>$(id).value;
   const l=DOCS.filter(d=>(!v("n")||d.n===v("n"))&&(!v("s")||d.s.includes(v("s")))&&(!v("k")||d.k===v("k"))&&(!v("f")||d.f===v("f"))&&(d.t+d.d).includes(v("q").trim()));
