@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ملفات الرياضيات</title>
+<style>body{margin:0;padding:14px;background:#e3f2fd;font-family:Tahoma,Arial,sans-serif;text-align:center}main{max-width:800px;margin:auto}
+article{background:#fff;border-radius:10px;padding:12px;margin:10px 0;box-shadow:0 2px 6px #0002}h1,h3{color:#0d47a1;margin:8px}a{display:block;margin:8px}p{white-space:pre-wrap}</style></head>
+<body><main><a id="retour" href="index.html">⬅ العودة</a><h1 id="t"></h1><h2 id="st"></h2><div id="l"></div></main>
+<script src="donnees.js"></script>
+<script>
+const L={"1as": ["السنة الأولى ثانوي", "جذع مشترك علوم وتكنولوجيا"], "1al": ["السنة الأولى ثانوي", "جذع مشترك آداب"], "2as": ["السنة الثانية ثانوي", "شعب علمية"], "2ge": ["السنة الثانية ثانوي", "تسيير واقتصاد"], "2al": ["السنة الثانية ثانوي", "آداب وفلسفة ولغات أجنبية"], "3tm": ["السنة الثالثة ثانوي", "رياضيات وتقني رياضي"], "3as": ["السنة الثالثة ثانوي", "علوم تجريبية"], "3ge": ["السنة الثالثة ثانوي", "تسيير واقتصاد"], "3al": ["السنة الثالثة ثانوي", "آداب وفلسفة ولغات أجنبية"]};
+const noms={lesson:"📚 الدروس",summary:"🗂 الملخصات",exercise:"📐 التمارين",exam:"📝 الفروض والاختبارات",bac:"🎓 بكالوريا"};
+const el=(t,x)=>Object.assign(document.createElement(t),{textContent:x||""});
+const q=new URLSearchParams(location.search), c=L[q.get("p")]?q.get("p"):"1as", k=noms[q.get("k")]?q.get("k"):"lesson";
+const [niveau,shoba]=L[c];
+const norm=v=>v==="آداب وفلسفة"||v==="لغات أجنبية"?"آداب وفلسفة ولغات أجنبية":v;
+document.getElementById("retour").href=c+".html";
+document.getElementById("t").textContent=noms[k];
+document.getElementById("st").textContent=niveau+" - "+shoba;
+const docs=DOCS.filter(d=>d.n===niveau&&d.k===k&&(!d.s.length||d.s.map(norm).includes(shoba)));
+document.getElementById("l").replaceChildren(...(docs.length?docs.map(d=>{
+  const a=el("article"); a.append(el("h3",d.t),el("small",[d.f,d.a].filter(Boolean).join(" | ")));
+  if(d.d)a.append(el("p",d.d)); if(d.c)a.append(el("p",d.c));
+  for(const [nom,chemin] of d.p){const x=el("a","📄 "+nom); x.href=chemin; x.target="_blank"; a.append(x);}
+  return a;}):[el("p","قريبا إن شاء الله.")]));
+</script></body></html>
