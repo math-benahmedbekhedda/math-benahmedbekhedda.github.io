@@ -14,10 +14,25 @@ const norm=v=>v==="آداب وفلسفة"||v==="لغات أجنبية"?"آداب
 document.getElementById("retour").href=c+".html";
 document.getElementById("t").textContent=noms[k];
 document.getElementById("st").textContent=niveau+" - "+shoba;
+const API="https://wyssqzyfzwpwjqavbydc.supabase.co", CLE="sb_publishable_EFq56MU_3raZEywTWLhbtA_O7uqVLeP";
+const entetes={apikey:CLE,"Content-Type":"application/json"};
+function compter(chemin,type){
+  try{ const m=type+":"+chemin; if(localStorage.getItem(m))return;
+    fetch(API+"/rest/v1/rpc/compter",{method:"POST",headers:entetes,keepalive:true,body:JSON.stringify({p_chemin:chemin,p_type:type})})
+      .then(r=>{if(r.ok)localStorage.setItem(m,"1");}); }catch(e){}
+}
+(async()=>{
+let tous=DOCS;
+try{ const r=await fetch(API+"/rest/v1/docs?select=*&order=id.desc",{headers:entetes}); if(r.ok){const j=await r.json(); if(j.length)tous=j;} }catch(e){}
 const docs=DOCS.filter(d=>d.n===niveau&&d.k===k&&(!d.s.length||d.s.map(norm).includes(shoba)));
 document.getElementById("l").replaceChildren(...(docs.length?docs.map(d=>{
   const a=el("article"); a.append(el("h3",d.t),el("small",[d.f,d.a].filter(Boolean).join(" | ")));
   if(d.d)a.append(el("p",d.d)); if(d.c)a.append(el("p",d.c));
-  for(const [nom,chemin] of d.p){const x=el("a","📄 "+nom); x.href=chemin; x.target="_blank"; a.append(x);}
+  for(const [nom,chemin] of d.p){
+    const ligne=el("div"), v=el("a","👁 "+nom), t=el("a","⬇ تحميل");
+    v.href=chemin; v.target="_blank"; v.onclick=()=>compter(chemin,"vue");
+    t.href=chemin.startsWith("http")?chemin+"?download="+encodeURIComponent(nom):chemin; t.download=nom; t.onclick=()=>compter(chemin,"telech");
+    ligne.append(v,t); a.append(ligne);}
   return a;}):[el("p","قريبا إن شاء الله.")]));
+})();
 </script></body></html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>لوحة المدير - موقع الرياضيات</title>
+<style>body{margin:0;padding:12px;background:#f2f4f8;font-family:Tahoma,Arial,sans-serif}main{max-width:900px;margin:auto;background:#fff;padding:16px;border-radius:8px}
+h1,h2{color:#1565c0;text-align:center}input,select,textarea,button{font:inherit;padding:8px;margin:4px 0;width:100%;box-sizing:border-box}
+button{background:#1976d2;color:#fff;border:0;border-radius:5px;cursor:pointer}.rouge{background:#d32f2f}
+#c{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}#c div{border:1px solid #ddd;border-radius:6px;padding:8px}
+table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:5px}td button{width:auto}#msg{color:#b3261e;text-align:center}[hidden]{display:none!important}</style></head>
+<body><main><h1>🛠 لوحة إدارة الموقع</h1>
+<form id="login"><input id="u" type="email" placeholder="البريد الإلكتروني" required><input id="w" type="password" placeholder="كلمة المرور" required><button>دخول</button></form>
+<section id="space" hidden>
+ <div id="c"></div>
+ <button id="imp" hidden>📥 استيراد الموارد القديمة</button>
+ <h2>➕ إضافة مورد</h2>
+ <input id="t" placeholder="العنوان">
+ <select id="k"><option value="lesson">دروس</option><option value="summary">ملخصات</option><option value="exercise">تمارين</option><option value="exam">فروض واختبارات</option><option value="bac">بكالوريا</option></select>
+ <select id="n"></select><select id="s" multiple size="5" aria-label="الشعبة (يمكن اختيار أكثر من واحدة)"></select>
+ <select id="f"><option value="">بدون فصل</option><option>الفصل الأول</option><option>الفصل الثاني</option><option>الفصل الثالث</option></select>
+ <input id="a" placeholder="السنة الدراسية"><textarea id="d" placeholder="وصف (اختياري)"></textarea>
+ <input id="fi" type="file" multiple accept=".pdf,.doc,.docx"><button id="add">إضافة</button>
+ <h2>📁 الموارد</h2><input id="q" placeholder="بحث..."><table id="liste"></table>
+ <h2>👁 أكثر 20 ملفا مشاهدة</h2><table id="tv"></table>
+ <h2>⬇ أكثر 20 ملفا تحميلا</h2><table id="tt"></table>
+ <button id="out" class="rouge">خروج</button>
+</section><p id="msg" role="alert"></p></main>
+<script src="donnees.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const URL_P="https://wyssqzyfzwpwjqavbydc.supabase.co";
+const db=supabase.createClient(URL_P,"sb_publishable_EFq56MU_3raZEywTWLhbtA_O7uqVLeP",{auth:{storage:sessionStorage}});
+const $=i=>document.getElementById(i), el=(t,x)=>Object.assign(document.createElement(t),{textContent:x??""});
+const dire=x=>$("msg").textContent=x;
+const SHUAB={"السنة الأولى ثانوي":["جذع مشترك علوم وتكنولوجيا","جذع مشترك آداب"],"السنة الثانية ثانوي":["شعب علمية","تسيير واقتصاد","آداب وفلسفة ولغات أجنبية"],"السنة الثالثة ثانوي":["علوم تجريبية","رياضيات وتقني رياضي","تسيير واقتصاد","آداب وفلسفة ولغات أجنبية"]};
+let docs=[];
+$("n").append(...Object.keys(SHUAB).map(x=>new Option(x)));
+const shuab=()=>$("s").replaceChildren(...SHUAB[$("n").value].map(x=>new Option(x))); $("n").onchange=shuab; shuab();
+function ligne(table,cellules){const tr=table.insertRow(); for(const v of cellules){const td=tr.insertCell(); td.append(v??"");}}
+function voirListe(){
+  $("liste").replaceChildren();
+  for(const d of docs.filter(d=>d.t.includes($("q").value.trim()))){
+    const b=el("button","حذف"); b.className="rouge";
+    b.onclick=async()=>{ if(!confirm("حذف «"+d.t+"» ؟"))return;
+      const {error}=await db.from("docs").delete().eq("id",d.id); if(error){dire(error.message);return;}
+      const stock=d.p.map(x=>x[1].split("/object/public/docs/")[1]).filter(Boolean);
+      if(stock.length)await db.storage.from("docs").remove(stock);
+      charger(); };
+    ligne($("liste"),[d.t,d.n+" - "+(d.s||[]).join("، "),b]);
+  }
+}
+async function charger(){
+  const [r,s,v]=await Promise.all([db.from("docs").select("*").order("id",{ascending:false}),db.from("stats").select("*"),db.rpc("visite",{p_nouveau:false})]);
+  if(r.error||s.error){dire((r.error||s.error).message);return;}
+  docs=r.data; $("imp").hidden=docs.length>0;
+  const somme=k=>s.data.reduce((x,y)=>x+y[k],0);
+  $("c").replaceChildren(...[["👥 الزوار",v.data??"—"],["📁 الموارد",docs.length],["👁 المشاهدات",somme("vues")],["⬇ التحميلات",somme("telech")]].map(([a,b])=>el("div",a+": "+b)));
+  for(const [id,k] of [["tv","vues"],["tt","telech"]]){
+    $(id).replaceChildren(); ligne($(id),["#","الملف","العدد"]);
+    [...s.data].filter(x=>x[k]>0).sort((a,b)=>b[k]-a[k]).slice(0,20).forEach((x,i)=>ligne($(id),[i+1,x.titre,x[k]]));
+  }
+  voirListe();
+}
+async function entrer(){
+  const {data}=await db.rpc("est_admin");
+  if(!data){dire("هذا الحساب ليس حساب المدير.");return;}
+  $("login").hidden=true; $("space").hidden=false; dire(""); charger();
+}
+$("login").onsubmit=async e=>{e.preventDefault(); const {error}=await db.auth.signInWithPassword({email:$("u").value,password:$("w").value}); if(error)dire("تعذر الدخول."); else entrer();};
+$("out").onclick=async()=>{await db.auth.signOut(); location.reload();};
+$("q").oninput=voirListe;
+$("imp").onclick=async()=>{ $("imp").disabled=true;
+  const {error}=await db.from("docs").insert([...DOCS].reverse()); dire(error?error.message:"تم الاستيراد."); $("imp").disabled=false; charger(); };
+$("add").onclick=async()=>{
+  const s=[...$("s").selectedOptions].map(o=>o.value), fichiers=[...$("fi").files];
+  if(!$("t").value.trim()||!s.length||!fichiers.length){dire("أدخل العنوان واختر الشعبة والملف.");return;}
+  $("add").disabled=true; dire("جاري الرفع...");
+  const p=[];
+  for(const f of fichiers){
+    const chemin=crypto.randomUUID()+"."+f.name.split(".").pop().toLowerCase();
+    const {error}=await db.storage.from("docs").upload(chemin,f);
+    if(error){dire("تعذر رفع "+f.name+": "+error.message); $("add").disabled=false; return;}
+    p.push([f.name,URL_P+"/storage/v1/object/public/docs/"+chemin]);
+  }
+  const {error}=await db.from("docs").insert({t:$("t").value.trim(),k:$("k").value,n:$("n").value,s,f:$("f").value,a:$("a").value,d:$("d").value,p});
+  dire(error?error.message:"تمت الإضافة."); $("add").disabled=false;
+  if(!error){$("t").value=$("d").value=$("fi").value=""; charger();}
+};
+db.auth.getSession().then(({data})=>{if(data.session)entrer();});
+</script></body></html>
