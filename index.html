@@ -92,7 +92,7 @@
 <img src="banniere.jpg" alt="ثانوية الشهيد بن أحمد بخدة" style="display:block;width:100%;max-width:1200px;height:auto;max-height:200px;object-fit:cover;object-position:center 50%;margin:auto">
 
 <div class="counter" style="margin:8px 0">
-    عدد الزوار: <span id="visitorCount">0</span>
+    عدد الزوار: <span id="visitorCount">…</span>
 </div>
 
 <header>
@@ -137,14 +137,26 @@
     setInterval(updateClock, 1000);
     updateClock();
 
-    // عداد الزوار - يحسب الدخول الجديد فقط
-    if (!sessionStorage.getItem("visited")) {
-        let count = localStorage.getItem("visitorCount") || 0;
-        count++;
-        localStorage.setItem("visitorCount", count);
-        sessionStorage.setItem("visited", "true");
-    }
-    document.getElementById("visitorCount").textContent = localStorage.getItem("visitorCount");
+    // عداد الزوار المشترك: كل جهاز يحسب مرة واحدة
+    (async () => {
+        const URL_PROJET = "https://wyssqzyfzwpwjqavbydc.supabase.co";
+        const CLE = "sb_publishable_EFq56MU_3raZEywTWLhbtA_O7uqVLeP";
+        const zone = document.getElementById("visitorCount");
+        let nouveau = true;
+        try { nouveau = !localStorage.getItem("compte_v1"); } catch (e) {}
+        try {
+            const r = await fetch(URL_PROJET + "/rest/v1/rpc/visite", {
+                method: "POST",
+                headers: { apikey: CLE, "Content-Type": "application/json" },
+                body: JSON.stringify({ p_nouveau: nouveau })
+            });
+            if (!r.ok) throw new Error(r.status);
+            zone.textContent = await r.json();
+            try { localStorage.setItem("compte_v1", "1"); } catch (e) {}
+        } catch (e) {
+            zone.textContent = "—";
+        }
+    })();
 </script>
 
 </body>
