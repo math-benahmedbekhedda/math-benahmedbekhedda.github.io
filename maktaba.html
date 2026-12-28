@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>مكتبة الرياضيات</title>
+<style>body{margin:0;padding:12px;background:#e3f2fd;font-family:Tahoma,Arial,sans-serif;text-align:center}main{max-width:900px;margin:auto}
+select,input{font:inherit;padding:8px;margin:4px}article{background:#fff;border-radius:10px;padding:12px;margin:10px 0;box-shadow:0 2px 6px #0002}
+h1,h3{color:#0d47a1;margin:8px}small{color:#555}article a{display:block;margin:6px}p{white-space:pre-wrap}</style></head>
+<body><main><a href="index.html">⬅ العودة للرئيسية</a><h1>📚 مكتبة الرياضيات</h1>
+<div><select id="n" aria-label="المستوى"></select><select id="s" aria-label="الشعبة"></select><select id="k" aria-label="النوع"></select><select id="f" aria-label="الفصل"></select><input id="q" placeholder="بحث..." aria-label="بحث"></div>
+<div id="l"></div></main>
+<script src="donnees.js"></script>
+<script>
+const $=i=>document.getElementById(i), noms={lesson:"دروس",summary:"ملخصات",exercise:"تمارين",exam:"فروض واختبارات",bac:"بكالوريا"};
+const el=(t,x)=>Object.assign(document.createElement(t),{textContent:x||""});
+for(const [id,titre,vals] of [["n","كل المستويات",DOCS.map(d=>d.n)],["s","كل الشعب",DOCS.flatMap(d=>d.s)],["k","كل الأنواع",DOCS.map(d=>d.k)],["f","كل الفصول",DOCS.map(d=>d.f)]]){
+  $(id).append(new Option(titre,""),...[...new Set(vals.filter(Boolean))].sort().map(v=>new Option(noms[v]||v,v)));
+  $(id).value=new URLSearchParams(location.search).get(id)||""; $(id).onchange=voir;
+}
+$("q").oninput=voir;
+function voir(){
+  const v=id=>$(id).value;
+  const l=DOCS.filter(d=>(!v("n")||d.n===v("n"))&&(!v("s")||d.s.includes(v("s")))&&(!v("k")||d.k===v("k"))&&(!v("f")||d.f===v("f"))&&(d.t+d.d).includes(v("q").trim()));
+  $("l").replaceChildren(el("small","عدد النتائج: "+l.length),...l.map(d=>{
+    const a=el("article"); a.append(el("h3",d.t),el("small",[noms[d.k],d.n,d.s.join("، "),d.f,d.a].filter(Boolean).join(" | ")));
+    if(d.d)a.append(el("p",d.d)); if(d.c)a.append(el("p",d.c));
+    for(const [nom,chemin] of d.p){const x=el("a","📄 "+nom); x.href=chemin; x.target="_blank"; a.append(x);}
+    return a;}));
+}
+voir();
+</script></body></html>
