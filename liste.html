@@ -1,8 +1,23 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ملفات الرياضيات</title>
-<style>body{margin:0;padding:14px;background:#e3f2fd;font-family:Tahoma,Arial,sans-serif;text-align:center}main{max-width:800px;margin:auto}
-article{background:#fff;border-radius:10px;padding:12px;margin:10px 0;box-shadow:0 2px 6px #0002}h1,h3{color:#0d47a1;margin:8px}a{display:block;margin:8px}p{white-space:pre-wrap}</style></head>
-<body><main><a id="retour" href="index.html">⬅ العودة</a><h1 id="t"></h1><h2 id="st"></h2><div id="l"></div></main>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:#eef3fb;font-family:Tahoma,Arial,sans-serif;color:#1c2b3a}
+main{max-width:820px;margin:auto}
+#retour{display:inline-block;background:#fff;color:#0d47a1;border:2px solid #0d47a1;border-radius:30px;padding:8px 22px;font-weight:bold;text-decoration:none}
+#retour:hover{background:#0d47a1;color:#fff}
+header{background:linear-gradient(120deg,#0d47a1,#00897b);color:#fff;border-radius:14px;padding:18px;text-align:center;margin:12px 0}
+header h1{margin:0;font-size:1.6rem}header h2{margin:6px 0 0;font-size:1rem;font-weight:normal}
+article{background:#fff;border-radius:14px;padding:14px;margin:14px 0;box-shadow:0 3px 12px #0d47a11f;border-inline-start:6px solid #00897b}
+h3{margin:0 0 4px;color:#0d47a1}small{color:#667}p{white-space:pre-wrap}
+.fichier{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-top:1px solid #e3e9f2;margin-top:8px}
+.nom{flex:1 1 220px;overflow-wrap:anywhere}
+.btn{display:inline-flex;gap:8px;align-items:center;border-radius:8px;padding:8px 14px;color:#fff;text-decoration:none;font-weight:bold}
+.voir{background:#1976d2}.tele{background:#2e7d32}
+.nb{background:#fff;color:#1c2b3a;border-radius:20px;padding:1px 9px;font-size:.85rem;min-width:28px;text-align:center}
+</style></head>
+<body><main><a id="retour" href="index.html">➜ العودة</a>
+<header><h1 id="t"></h1><h2 id="st"></h2></header><div id="l"></div></main>
 <script src="donnees.js"></script>
 <script>
 const L={"1as": ["السنة الأولى ثانوي", "جذع مشترك علوم وتكنولوجيا"], "1al": ["السنة الأولى ثانوي", "جذع مشترك آداب"], "2as": ["السنة الثانية ثانوي", "شعب علمية"], "2ge": ["السنة الثانية ثانوي", "تسيير واقتصاد"], "2al": ["السنة الثانية ثانوي", "آداب وفلسفة ولغات أجنبية"], "3tm": ["السنة الثالثة ثانوي", "رياضيات وتقني رياضي"], "3as": ["السنة الثالثة ثانوي", "علوم تجريبية"], "3ge": ["السنة الثالثة ثانوي", "تسيير واقتصاد"], "3al": ["السنة الثالثة ثانوي", "آداب وفلسفة ولغات أجنبية"]};
@@ -16,23 +31,32 @@ document.getElementById("t").textContent=noms[k];
 document.getElementById("st").textContent=niveau+" - "+shoba;
 const API="https://wyssqzyfzwpwjqavbydc.supabase.co", CLE="sb_publishable_EFq56MU_3raZEywTWLhbtA_O7uqVLeP";
 const entetes={apikey:CLE,"Content-Type":"application/json"};
-function compter(chemin,type){
-  try{ const m=type+":"+chemin; if(localStorage.getItem(m))return;
-    fetch(API+"/rest/v1/rpc/compter",{method:"POST",headers:entetes,keepalive:true,body:JSON.stringify({p_chemin:chemin,p_type:type})})
-      .then(r=>{if(r.ok)localStorage.setItem(m,"1");}); }catch(e){}
+function compter(chemin,type,zone){
+  const m=type+":"+chemin;
+  try{ if(localStorage.getItem(m))return; }catch(e){}
+  fetch(API+"/rest/v1/rpc/compter",{method:"POST",headers:entetes,keepalive:true,body:JSON.stringify({p_chemin:chemin,p_type:type})})
+    .then(r=>{ if(!r.ok)return; zone.textContent=Number(zone.textContent)+1; try{localStorage.setItem(m,"1");}catch(e){} });
 }
 (async()=>{
-let tous=DOCS;
+let tous=DOCS; const nb={};
+try{ const r=await fetch(API+"/rest/v1/rpc/stats_publiques",{method:"POST",headers:entetes,body:"{}"}); if(r.ok)for(const x of await r.json())nb[x.chemin]=x; }catch(e){}
 try{ const r=await fetch(API+"/rest/v1/docs?select=*&order=id.desc",{headers:entetes}); if(r.ok){const j=await r.json(); if(j.length)tous=j;} }catch(e){}
 const docs=DOCS.filter(d=>d.n===niveau&&d.k===k&&(!d.s.length||d.s.map(norm).includes(shoba)));
 document.getElementById("l").replaceChildren(...(docs.length?docs.map(d=>{
   const a=el("article"); a.append(el("h3",d.t),el("small",[d.f,d.a].filter(Boolean).join(" | ")));
   if(d.d)a.append(el("p",d.d)); if(d.c)a.append(el("p",d.c));
   for(const [nom,chemin] of d.p){
-    const ligne=el("div"), v=el("a","👁 "+nom), t=el("a","⬇ تحميل");
-    v.href=chemin; v.target="_blank"; v.onclick=()=>compter(chemin,"vue");
-    t.href=chemin.startsWith("http")?chemin+"?download="+encodeURIComponent(nom):chemin; t.download=nom; t.onclick=()=>compter(chemin,"telech");
-    ligne.append(v,t); a.append(ligne);}
+    const ligne=el("div"); ligne.className="fichier";
+    const titre=el("span","📄 "+nom); titre.className="nom"; ligne.append(titre);
+    for(const [type,texte,cls,cle] of [["vue","👁 معاينة","btn voir","vues"],["telech","⬇ تحميل","btn tele","telech"]]){
+      const b=el("a"), n=el("span",String(nb[chemin]?.[cle]??0)); b.className=cls; n.className="nb";
+      b.append(el("span",texte),n);
+      if(type==="vue"){b.href=chemin; b.target="_blank";}
+      else{b.href=chemin.startsWith("http")?chemin+"?download="+encodeURIComponent(nom):chemin; b.download=nom;}
+      b.onclick=()=>compter(chemin,type,n);
+      ligne.append(b);
+    }
+    a.append(ligne);}
   return a;}):[el("p","قريبا إن شاء الله.")]));
 })();
 </script></body></html>
