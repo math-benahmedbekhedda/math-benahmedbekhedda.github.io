@@ -1,11 +1,14 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>لوحة المدير - موقع الرياضيات</title>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><title>لوحة المدير - موقع الرياضيات</title>
 <style>body{margin:0;padding:12px;background:#f2f4f8;font-family:Tahoma,Arial,sans-serif}main{max-width:900px;margin:auto;background:#fff;padding:16px;border-radius:8px}
 h1,h2{color:#1565c0;text-align:center}input,select,textarea,button{font:inherit;padding:8px;margin:4px 0;width:100%;box-sizing:border-box}
 button{background:#1976d2;color:#fff;border:0;border-radius:5px;cursor:pointer}.rouge{background:#d32f2f}
 #c{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}#c div{border:1px solid #ddd;border-radius:6px;padding:8px}
 table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:5px}td button{width:auto}#msg{color:#b3261e;text-align:center}[hidden]{display:none!important}</style></head>
 <body><main><h1>🛠 لوحة إدارة الموقع</h1>
+<div id="apropos" style="text-align:center"><p>هذه الصفحة خاصة بأستاذ المادة المشرف على الموقع لإدارة ملفات الدروس. الزوار لا يحتاجون إلى أي حساب.</p>
+<p lang="fr" dir="ltr">Page réservée à l'enseignant responsable du site pour gérer les fichiers de cours. Les visiteurs n'ont besoin d'aucun compte.</p>
+<p><a href="index.html">العودة إلى الموقع</a></p></div>
 <form id="login"><input id="u" type="email" placeholder="البريد الإلكتروني" required><input id="w" type="password" placeholder="كلمة المرور" required><button>دخول</button></form>
 <section id="space" hidden>
  <div id="c"></div>
@@ -61,7 +64,7 @@ async function charger(){
 async function entrer(){
   const {data}=await db.rpc("est_admin");
   if(!data){dire("هذا الحساب ليس حساب المدير.");return;}
-  $("login").hidden=true; $("space").hidden=false; dire(""); charger();
+  $("login").hidden=true; $("apropos").hidden=true; $("space").hidden=false; dire(""); charger();
 }
 $("login").onsubmit=async e=>{e.preventDefault(); const {error}=await db.auth.signInWithPassword({email:$("u").value,password:$("w").value}); if(error)dire("تعذر الدخول."); else entrer();};
 $("out").onclick=async()=>{await db.auth.signOut(); location.reload();};
