@@ -15,7 +15,7 @@ table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:5p
  <button id="imp" hidden>📥 استيراد الموارد القديمة</button>
  <h2 id="titreForm">➕ إضافة مورد</h2>
  <input id="t" placeholder="العنوان">
- <select id="k"><option value="lesson">دروس</option><option value="summary">ملخصات</option><option value="exercise">تمارين</option><option value="exam">فروض واختبارات</option><option value="bac">بكالوريا</option></select>
+ <select id="k"><option value="lesson">دروس</option><option value="summary">ملخصات</option><option value="exercise">تمارين</option><option value="exam">فروض واختبارات</option><option value="bac">بكالوريا</option><option value="prof">وثائق الأستاذ</option></select>
  <select id="n"></select><select id="s" multiple size="5" aria-label="الشعبة (يمكن اختيار أكثر من واحدة)"></select>
  <select id="f"><option value="">بدون فصل</option><option>الفصل الأول</option><option>الفصل الثاني</option><option>الفصل الثالث</option></select>
  <input id="a" placeholder="السنة الدراسية"><textarea id="d" placeholder="وصف (اختياري)"></textarea>
@@ -45,7 +45,7 @@ function finEdition(){
 }
 function modifier(d){
   finEdition(); enCours=d;
-  $("t").value=d.t; $("k").value=d.k;
+  $("t").value=d.t; $("k").value=d.k; voirNiveaux();
   if(SHUAB[d.n])$("n").value=d.n; else $("n").selectedIndex=0; shuab();
   const s=(d.s||[]).map(NORM); for(const o of $("s").options)o.selected=s.includes(o.value);
   choisir("f",d.f); $("a").value=d.a||""; $("d").value=d.d||"";
@@ -55,6 +55,8 @@ function modifier(d){
 }
 $("n").append(...Object.keys(SHUAB).map(x=>new Option(x)));
 const shuab=()=>$("s").replaceChildren(...SHUAB[$("n").value].map(x=>new Option(x))); $("n").onchange=shuab; shuab();
+const voirNiveaux=()=>$("n").hidden=$("s").hidden=$("k").value==="prof";
+$("k").onchange=voirNiveaux;
 function ligne(table,cellules){const tr=table.insertRow(); for(const v of cellules){const td=tr.insertCell(); td.append(v??"");}}
 function voirListe(){
   $("liste").replaceChildren();
@@ -67,7 +69,7 @@ function voirListe(){
       if(stock.length)await db.storage.from("docs").remove(stock);
       charger(); };
     const m=el("button","تعديل"); m.onclick=()=>modifier(d);
-    ligne($("liste"),[d.t,(d.n||"—")+" - "+(d.s||[]).join("، "),m,b]);
+    ligne($("liste"),[d.t,d.k==="prof"?"وثائق الأستاذ":(d.n||"—")+" - "+(d.s||[]).join("، "),m,b]);
   }
 }
 async function charger(){
@@ -94,9 +96,9 @@ $("imp").onclick=async()=>{ $("imp").disabled=true;
   const {error}=await db.from("docs").insert([...DOCS].reverse()); dire(error?error.message:"تم الاستيراد."); $("imp").disabled=false; charger(); };
 $("annuler").onclick=()=>{finEdition(); dire("");};
 $("add").onclick=async()=>{
-  const s=[...$("s").selectedOptions].map(o=>o.value), fichiers=[...$("fi").files], ancien=enCours;
-  if(!$("t").value.trim()||!s.length||(!ancien&&!fichiers.length)){dire("أدخل العنوان واختر الشعبة والملف.");return;}
-  const champs={t:$("t").value.trim(),k:$("k").value,n:$("n").value,s,f:$("f").value,a:$("a").value,d:$("d").value};
+  const prof=$("k").value==="prof", s=prof?[]:[...$("s").selectedOptions].map(o=>o.value), fichiers=[...$("fi").files], ancien=enCours;
+  if(!$("t").value.trim()||(!prof&&!s.length)||(!ancien&&!fichiers.length)){dire("أدخل العنوان واختر الشعبة والملف.");return;}
+  const champs={t:$("t").value.trim(),k:$("k").value,n:prof?"":$("n").value,s,f:$("f").value,a:$("a").value,d:$("d").value};
   const remplacer=ancien&&$("remp").checked&&fichiers.length>0;
   $("add").disabled=$("annuler").disabled=true; dire("جاري الحفظ...");
   const fin=m=>{dire(m); $("add").disabled=$("annuler").disabled=false;};
