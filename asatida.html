@@ -5,28 +5,79 @@ header{background:linear-gradient(120deg,#0d47a1,#00897b);color:#fff;border-radi
 #retour{display:inline-block;background:#fff;color:#0d47a1;border:2px solid #0d47a1;border-radius:30px;padding:8px 22px;font-weight:bold;text-decoration:none}
 input{width:100%;font:inherit;padding:10px;border:1px solid #bcd;border-radius:10px}
 article{background:#fff;border-radius:14px;padding:14px;margin:14px 0;box-shadow:0 3px 12px #0d47a11f;border-inline-start:6px solid #00897b}
-h2{margin:0 0 4px;color:#0d47a1;font-size:1.2rem}small{color:#667}article a{display:block;margin-top:10px;color:#1565c0;font-weight:bold;overflow-wrap:anywhere}#msg{text-align:center}</style></head>
+h2{margin:0 0 4px;color:#0d47a1;font-size:1.2rem}small{color:#667}#msg{text-align:center}
+.fichier{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-top:1px solid #e3e9f2;margin-top:8px}
+.nom{flex:1 1 220px;overflow-wrap:anywhere}
+.btn{display:inline-flex;gap:8px;align-items:center;border-radius:8px;padding:8px 14px;color:#fff;text-decoration:none;font-weight:bold}
+.voir{background:#1976d2}.tele{background:#2e7d32}
+.nb{background:#fff;color:#1c2b3a;border-radius:20px;padding:1px 9px;font-size:.85rem;min-width:28px;text-align:center}</style></head>
 <body><main><a id="retour" href="index.html">➜ العودة</a>
 <header><h1>👨‍🏫 وثائق الأستاذ</h1></header>
 <input id="q" type="search" placeholder="ابحث بعنوان الوثيقة" aria-label="بحث">
 <div id="l"></div><p id="msg" role="status">جاري التحميل...</p></main>
 <script>
 const $=i=>document.getElementById(i), el=(t,x)=>Object.assign(document.createElement(t),{textContent:x||""});
-let docs=[];
+const API="https://wyssqzyfzwpwjqavbydc.supabase.co", CLE="sb_publishable_EFq56MU_3raZEywTWLhbtA_O7uqVLeP";
+const entetes={apikey:CLE,"Content-Type":"application/json"};
+let docs=[]; const nb={};
+
+// العداد نفسه المستعمل في صفحات التلاميذ
+function compter(chemin,type,zone){
+  const m=type+":"+chemin;
+  try{ if(localStorage.getItem(m))return; }catch(e){}
+  fetch(API+"/rest/v1/rpc/compter",{method:"POST",headers:entetes,keepalive:true,body:JSON.stringify({p_chemin:chemin,p_type:type})})
+    .then(r=>{
+      if(!r.ok)return;
+      const cle=type==="vue"?"vues":"telech";
+      nb[chemin]=nb[chemin]||{}; nb[chemin][cle]=Number(nb[chemin][cle]||0)+1;
+      zone.textContent=nb[chemin][cle];
+      try{localStorage.setItem(m,"1");}catch(e){}
+    }).catch(()=>{});
+}
+async function telecharger(secours,chemin,nom){
+  try{
+    const r=await fetch(chemin); if(!r.ok)throw 0;
+    const ext="."+chemin.split(".").pop();
+    const a=el("a"); a.href=URL.createObjectURL(await r.blob());
+    a.download=nom.toLowerCase().endsWith(ext.toLowerCase())?nom:nom+ext;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  }catch(e){location.href=secours;}
+}
 function voir(){
   const l=docs.filter(d=>d.t.includes($("q").value.trim()));
   $("l").replaceChildren(...l.map(d=>{
     const art=el("article"); art.append(el("h2",d.t),el("small",[d.f,d.a,d.d].filter(Boolean).join(" | ")));
-    for(const [nom,url] of d.p||[]){
-      const a=el("a","⬇ "+nom); a.href=url+"?download="+encodeURIComponent(nom); art.append(a);
+    for(const [nom,chemin] of d.p||[]){
+      const ligne=el("div"); ligne.className="fichier";
+      const titre=el("span","📄 "+nom); titre.className="nom"; ligne.append(titre);
+      for(const [type,texte,cls,cle] of [["vue","👁 معاينة","btn voir","vues"],["telech","⬇ تحميل","btn tele","telech"]]){
+        const b=el("a"), n=el("span",String(nb[chemin]?.[cle]??0)); b.className=cls; n.className="nb";
+        b.append(el("span",texte),n);
+        if(type==="vue"){
+          const ext=chemin.split("?")[0].split(".").pop().toLowerCase();
+          if(ext==="pdf")b.href="voir.html?f="+encodeURIComponent(chemin)+"&n="+encodeURIComponent(nom);
+          else{
+            b.href=["doc","docx","ppt","pptx","xls","xlsx"].includes(ext)
+              ?"https://view.officeapps.live.com/op/view.aspx?src="+encodeURIComponent(new URL(chemin,location.href).href)
+              :chemin;
+            b.target="_blank"; b.rel="noopener";
+          }
+        }
+        else{b.href=chemin.startsWith("http")?chemin+"?download="+encodeURIComponent(nom):chemin; b.download=nom;}
+        b.onclick=e=>{compter(chemin,type,n); if(type==="telech"){e.preventDefault(); telecharger(b.href,chemin,nom);}};
+        ligne.append(b);
+      }
+      art.append(ligne);
     }
     return art;
   }));
   $("msg").textContent=l.length?"":"لا توجد وثائق.";
 }
 (async()=>{
+  try{ const r=await fetch(API+"/rest/v1/rpc/stats_publiques",{method:"POST",headers:entetes,body:"{}"}); if(r.ok)for(const x of await r.json())nb[x.chemin]=x; }catch(e){}
   try{
-    const r=await fetch("https://wyssqzyfzwpwjqavbydc.supabase.co/rest/v1/docs?select=*&k=eq.prof&order=id.desc",{headers:{apikey:"sb_publishable_EFq56MU_3raZEywTWLhbtA_O7uqVLeP"}});
+    const r=await fetch(API+"/rest/v1/docs?select=*&k=eq.prof&order=id.desc",{headers:entetes});
     if(!r.ok)throw 0;
     docs=await r.json(); $("q").oninput=voir; voir();
   }catch(e){$("msg").textContent="تعذر تحميل الوثائق. تحقق من الاتصال ثم أعد تحميل الصفحة.";}
