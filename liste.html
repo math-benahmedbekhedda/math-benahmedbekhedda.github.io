@@ -41,7 +41,7 @@ function compter(chemin,type,zone){
 let tous=DOCS; const nb={};
 try{ const r=await fetch(API+"/rest/v1/rpc/stats_publiques",{method:"POST",headers:entetes,body:"{}"}); if(r.ok)for(const x of await r.json())nb[x.chemin]=x; }catch(e){}
 try{ const r=await fetch(API+"/rest/v1/docs?select=*&order=id.desc",{headers:entetes}); if(r.ok){const j=await r.json(); if(j.length)tous=j;} }catch(e){}
-const docs=DOCS.filter(d=>d.n===niveau&&d.k===k&&(!d.s.length||d.s.map(norm).includes(shoba)));
+const docs=tous.filter(d=>d.n===niveau&&d.k===k&&(!d.s?.length||d.s.map(norm).includes(shoba)));
 document.getElementById("l").replaceChildren(...(docs.length?docs.map(d=>{
   const a=el("article"); a.append(el("h3",d.t),el("small",[d.f,d.a].filter(Boolean).join(" | ")));
   if(d.d)a.append(el("p",d.d)); if(d.c)a.append(el("p",d.c));
