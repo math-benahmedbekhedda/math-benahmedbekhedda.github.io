@@ -61,7 +61,10 @@ document.getElementById("l").replaceChildren(...(docs.length?docs.map(d=>{
     for(const [type,texte,cls,cle] of [["vue","👁 معاينة","btn voir","vues"],["telech","⬇ تحميل","btn tele","telech"]]){
       const b=el("a"), n=el("span",String(nb[chemin]?.[cle]??0)); b.className=cls; n.className="nb";
       b.append(el("span",texte),n);
-      if(type==="vue"){b.href=chemin; b.target="_blank";}
+      if(type==="vue"){
+        if(chemin.split("?")[0].toLowerCase().endsWith(".pdf"))b.href="voir.html?f="+encodeURIComponent(chemin)+"&n="+encodeURIComponent(nom);
+        else{b.href=chemin; b.target="_blank";}
+      }
       else{b.href=chemin.startsWith("http")?chemin+"?download="+encodeURIComponent(nom):chemin; b.download=nom;}
       b.onclick=e=>{compter(chemin,type,n); if(type==="telech"){e.preventDefault(); telecharger(b.href,chemin,nom);}};
       ligne.append(b);

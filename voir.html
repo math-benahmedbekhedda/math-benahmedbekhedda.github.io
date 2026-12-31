@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>معاينة الملف</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;background:#eef3fb;font-family:Tahoma,Arial,sans-serif;color:#1c2b3a}
+header{background:linear-gradient(120deg,#0d47a1,#00897b);color:#fff;padding:10px;text-align:center}
+h1{margin:0 0 8px;font-size:1.1rem;overflow-wrap:anywhere}
+nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+nav a{background:#fff;color:#0d47a1;border-radius:8px;padding:7px 14px;text-decoration:none;font-weight:bold}
+iframe{flex:1;width:100%;border:0;min-height:0}
+p{margin:6px;text-align:center;font-size:.85rem}
+[hidden]{display:none!important}
+</style></head>
+<body>
+<header><h1 id="titre"></h1><nav>
+<a id="retour" href="index.html">➜ رجوع</a>
+<a id="tele" href="#">⬇ تحميل</a>
+<a id="direct" href="#">فتح الملف مباشرة</a>
+</nav></header>
+<p id="aide">إذا لم يظهر الملف، اضغط «فتح الملف مباشرة».</p>
+<iframe id="vue" title="معاينة الملف"></iframe>
+<script>
+const $=i=>document.getElementById(i);
+const STOCK="https://wyssqzyfzwpwjqavbydc.supabase.co/storage/v1/object/public/docs/";
+const q=new URLSearchParams(location.search), nom=q.get("n")||"ملف";
+let u=null;
+try{ if(q.get("f"))u=new URL(q.get("f"),location.href); }catch(e){}
+// لا نعرض إلا ملفات PDF من تخزين الموقع أو من الموقع نفسه
+const permis=u&&u.pathname.toLowerCase().endsWith(".pdf")&&(u.href.startsWith(STOCK)||u.origin===location.origin);
+$("retour").onclick=e=>{ if(history.length>1){e.preventDefault(); history.back();} };
+if(!permis){
+  $("titre").textContent="الملف غير متوفر";
+  $("tele").hidden=$("direct").hidden=$("aide").hidden=$("vue").hidden=true;
+}else{
+  $("titre").textContent=document.title=nom;
+  $("vue").src=$("direct").href=$("tele").href=u.href;
+  const fichier=nom.toLowerCase().endsWith(".pdf")?nom:nom+".pdf";
+  $("tele").download=fichier;
+  $("tele").onclick=async e=>{
+    e.preventDefault();
+    try{
+      const r=await fetch(u.href); if(!r.ok)throw 0;
+      const a=document.createElement("a"); a.href=URL.createObjectURL(await r.blob()); a.download=fichier;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    }catch(err){location.href=u.href;}
+  };
+}
+</script></body></html>
