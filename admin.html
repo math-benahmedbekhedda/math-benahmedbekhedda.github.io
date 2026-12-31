@@ -13,13 +13,14 @@ table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:5p
 <section id="space" hidden>
  <div id="c"></div>
  <button id="imp" hidden>📥 استيراد الموارد القديمة</button>
- <h2>➕ إضافة مورد</h2>
+ <h2 id="titreForm">➕ إضافة مورد</h2>
  <input id="t" placeholder="العنوان">
  <select id="k"><option value="lesson">دروس</option><option value="summary">ملخصات</option><option value="exercise">تمارين</option><option value="exam">فروض واختبارات</option><option value="bac">بكالوريا</option></select>
  <select id="n"></select><select id="s" multiple size="5" aria-label="الشعبة (يمكن اختيار أكثر من واحدة)"></select>
  <select id="f"><option value="">بدون فصل</option><option>الفصل الأول</option><option>الفصل الثاني</option><option>الفصل الثالث</option></select>
  <input id="a" placeholder="السنة الدراسية"><textarea id="d" placeholder="وصف (اختياري)"></textarea>
- <input id="fi" type="file" multiple accept=".pdf,.doc,.docx"><button id="add">إضافة</button>
+ <input id="fi" type="file" multiple accept=".pdf,.doc,.docx"><label id="zoneRemp" hidden><input id="remp" type="checkbox" style="width:auto"> استبدال الملفات القديمة بالملفات الجديدة</label>
+ <button id="add">إضافة</button><button id="annuler" type="button" class="rouge" hidden>إلغاء التعديل</button>
  <h2>📁 الموارد</h2><input id="q" placeholder="بحث..."><table id="liste"></table>
  <h2>👁 أكثر 20 ملفا مشاهدة</h2><table id="tv"></table>
  <h2>⬇ أكثر 20 ملفا تحميلا</h2><table id="tt"></table>
@@ -33,7 +34,25 @@ const db=supabase.createClient(URL_P,"sb_publishable_EFq56MU_3raZEywTWLhbtA_O7uq
 const $=i=>document.getElementById(i), el=(t,x)=>Object.assign(document.createElement(t),{textContent:x??""});
 const dire=x=>$("msg").textContent=x;
 const SHUAB={"السنة الأولى ثانوي":["جذع مشترك علوم وتكنولوجيا","جذع مشترك آداب"],"السنة الثانية ثانوي":["شعب علمية","تسيير واقتصاد","آداب وفلسفة ولغات أجنبية"],"السنة الثالثة ثانوي":["علوم تجريبية","رياضيات وتقني رياضي","تسيير واقتصاد","آداب وفلسفة ولغات أجنبية"]};
-let docs=[];
+let docs=[], enCours=null;
+const NORM=v=>v==="آداب وفلسفة"||v==="لغات أجنبية"?"آداب وفلسفة ولغات أجنبية":v;
+const cheminsStock=p=>(p||[]).map(x=>x[1].split("/object/public/docs/")[1]).filter(Boolean);
+function choisir(id,v){const x=$(id); if(v&&![...x.options].some(o=>o.value===v))x.append(new Option(v)); x.value=v||"";}
+function finEdition(){
+  enCours=null; $("titreForm").textContent="➕ إضافة مورد"; $("add").textContent="إضافة";
+  $("annuler").hidden=$("zoneRemp").hidden=true; $("remp").checked=false;
+  $("t").value=$("d").value=$("a").value=$("fi").value=""; $("f").value="";
+}
+function modifier(d){
+  finEdition(); enCours=d;
+  $("t").value=d.t; $("k").value=d.k;
+  if(SHUAB[d.n])$("n").value=d.n; else $("n").selectedIndex=0; shuab();
+  const s=(d.s||[]).map(NORM); for(const o of $("s").options)o.selected=s.includes(o.value);
+  choisir("f",d.f); $("a").value=d.a||""; $("d").value=d.d||"";
+  $("titreForm").textContent="✏️ تعديل: "+d.t; $("add").textContent="حفظ التعديلات";
+  $("annuler").hidden=$("zoneRemp").hidden=false; dire("");
+  $("titreForm").scrollIntoView({behavior:"smooth"});
+}
 $("n").append(...Object.keys(SHUAB).map(x=>new Option(x)));
 const shuab=()=>$("s").replaceChildren(...SHUAB[$("n").value].map(x=>new Option(x))); $("n").onchange=shuab; shuab();
 function ligne(table,cellules){const tr=table.insertRow(); for(const v of cellules){const td=tr.insertCell(); td.append(v??"");}}
@@ -43,10 +62,12 @@ function voirListe(){
     const b=el("button","حذف"); b.className="rouge";
     b.onclick=async()=>{ if(!confirm("حذف «"+d.t+"» ؟"))return;
       const {error}=await db.from("docs").delete().eq("id",d.id); if(error){dire(error.message);return;}
-      const stock=d.p.map(x=>x[1].split("/object/public/docs/")[1]).filter(Boolean);
+      if(enCours&&enCours.id===d.id)finEdition();
+      const stock=cheminsStock(d.p);
       if(stock.length)await db.storage.from("docs").remove(stock);
       charger(); };
-    ligne($("liste"),[d.t,d.n+" - "+(d.s||[]).join("، "),b]);
+    const m=el("button","تعديل"); m.onclick=()=>modifier(d);
+    ligne($("liste"),[d.t,(d.n||"—")+" - "+(d.s||[]).join("، "),m,b]);
   }
 }
 async function charger(){
@@ -71,20 +92,27 @@ $("out").onclick=async()=>{await db.auth.signOut(); location.reload();};
 $("q").oninput=voirListe;
 $("imp").onclick=async()=>{ $("imp").disabled=true;
   const {error}=await db.from("docs").insert([...DOCS].reverse()); dire(error?error.message:"تم الاستيراد."); $("imp").disabled=false; charger(); };
+$("annuler").onclick=()=>{finEdition(); dire("");};
 $("add").onclick=async()=>{
-  const s=[...$("s").selectedOptions].map(o=>o.value), fichiers=[...$("fi").files];
-  if(!$("t").value.trim()||!s.length||!fichiers.length){dire("أدخل العنوان واختر الشعبة والملف.");return;}
-  $("add").disabled=true; dire("جاري الرفع...");
+  const s=[...$("s").selectedOptions].map(o=>o.value), fichiers=[...$("fi").files], ancien=enCours;
+  if(!$("t").value.trim()||!s.length||(!ancien&&!fichiers.length)){dire("أدخل العنوان واختر الشعبة والملف.");return;}
+  const champs={t:$("t").value.trim(),k:$("k").value,n:$("n").value,s,f:$("f").value,a:$("a").value,d:$("d").value};
+  const remplacer=ancien&&$("remp").checked&&fichiers.length>0;
+  $("add").disabled=$("annuler").disabled=true; dire("جاري الحفظ...");
+  const fin=m=>{dire(m); $("add").disabled=$("annuler").disabled=false;};
   const p=[];
   for(const f of fichiers){
     const chemin=crypto.randomUUID()+"."+f.name.split(".").pop().toLowerCase();
     const {error}=await db.storage.from("docs").upload(chemin,f);
-    if(error){dire("تعذر رفع "+f.name+": "+error.message); $("add").disabled=false; return;}
+    if(error){fin("تعذر رفع "+f.name+": "+error.message); return;}
     p.push([f.name,URL_P+"/storage/v1/object/public/docs/"+chemin]);
   }
-  const {error}=await db.from("docs").insert({t:$("t").value.trim(),k:$("k").value,n:$("n").value,s,f:$("f").value,a:$("a").value,d:$("d").value,p});
-  dire(error?error.message:"تمت الإضافة."); $("add").disabled=false;
-  if(!error){$("t").value=$("d").value=$("fi").value=""; charger();}
+  if(!ancien)champs.p=p;
+  else if(p.length)champs.p=remplacer?p:[...(ancien.p||[]),...p];
+  const r=ancien?await db.from("docs").update(champs).eq("id",ancien.id).select():await db.from("docs").insert(champs).select();
+  if(r.error||!r.data.length){fin(r.error?r.error.message:"لم يتم الحفظ."); return;}
+  if(remplacer){const vieux=cheminsStock(ancien.p); if(vieux.length)await db.storage.from("docs").remove(vieux);}
+  finEdition(); fin(ancien?"تم حفظ التعديلات.":"تمت الإضافة."); charger();
 };
 db.auth.getSession().then(({data})=>{if(data.session)entrer();});
 </script></body></html>
