@@ -53,7 +53,7 @@ document.getElementById("l").replaceChildren(...(docs.length?docs.map(d=>{
       b.append(el("span",texte),n);
       if(type==="vue"){b.href=chemin; b.target="_blank";}
       else{b.href=chemin.startsWith("http")?chemin+"?download="+encodeURIComponent(nom):chemin; b.download=nom;}
-      b.onclick=()=>compter(chemin,type,n);
+      b.onclick=e=>{compter(chemin,type,n); if(type==="telech"){e.preventDefault(); telecharger(b.href,chemin,nom);}};
       ligne.append(b);
     }
     a.append(ligne);}
