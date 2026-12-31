@@ -37,6 +37,16 @@ function compter(chemin,type,zone){
   fetch(API+"/rest/v1/rpc/compter",{method:"POST",headers:entetes,keepalive:true,body:JSON.stringify({p_chemin:chemin,p_type:type})})
     .then(r=>{ if(!r.ok)return; zone.textContent=Number(zone.textContent)+1; try{localStorage.setItem(m,"1");}catch(e){} });
 }
+ async function telecharger(secours,chemin,nom){
+  try{
+    const r=await fetch(chemin); if(!r.ok)throw 0;
+    const ext="."+chemin.split(".").pop();
+    const a=el("a"); a.href=URL.createObjectURL(await r.blob());
+    a.download=nom.toLowerCase().endsWith(ext.toLowerCase())?nom:nom+ext;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  }catch(e){location.href=secours;}
+} 
 (async()=>{
 let tous=DOCS; const nb={};
 try{ const r=await fetch(API+"/rest/v1/rpc/stats_publiques",{method:"POST",headers:entetes,body:"{}"}); if(r.ok)for(const x of await r.json())nb[x.chemin]=x; }catch(e){}
